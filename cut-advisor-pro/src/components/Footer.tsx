@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import LogoMark from "./LogoMark";
 
 const Footer = () => {
@@ -10,32 +11,38 @@ const Footer = () => {
             <span className="font-mono text-xs text-primary uppercase tracking-[0.2em]">Visage Barber</span>
           </div>
           <p className="text-sm text-foreground max-w-sm font-mono leading-relaxed">
-            Todos os protocolos executados com esterilização de grau ISO e
-            equipamentos de precisão cirúrgica. Estilo não é subjetivo — é
-            engenharia.
+            Agendamento online e visagismo com inteligência artificial para
+            barbearias: o cliente marca o horário e descobre o corte que
+            combina com o formato do rosto.
           </p>
         </div>
         <div className="space-y-4">
           <div className="font-mono text-[10px] text-muted-foreground uppercase">
-            Coordenadas
+            Para clientes
           </div>
-          <div className="text-sm font-mono text-primary">
-            23.5505° S
-            <br />
-            46.6333° W
+          <div className="flex flex-col gap-2 font-mono text-sm uppercase">
+            <Link to="/agendar" className="hover:text-primary transition-colors text-foreground">
+              Agendar horário
+            </Link>
+            <Link to="/visagismo" className="hover:text-primary transition-colors text-foreground">
+              Visagismo
+            </Link>
+            <Link to="/catalogo" className="hover:text-primary transition-colors text-foreground">
+              Catálogo de cortes
+            </Link>
           </div>
         </div>
         <div className="space-y-4">
           <div className="font-mono text-[10px] text-muted-foreground uppercase">
-            Rede
+            Barbearia
           </div>
           <div className="flex flex-col gap-2 font-mono text-sm uppercase">
-            <a href="#" className="hover:text-primary transition-colors text-foreground">
-              Instagram
-            </a>
-            <a href="#" className="hover:text-primary transition-colors text-foreground">
-              WhatsApp
-            </a>
+            <Link to="/barbeiro/login" className="hover:text-primary transition-colors text-foreground">
+              Área do Barbeiro
+            </Link>
+            <Link to="/privacidade" className="hover:text-primary transition-colors text-foreground">
+              Aviso de privacidade
+            </Link>
           </div>
         </div>
       </div>
@@ -43,10 +50,9 @@ const Footer = () => {
         <span className="font-mono text-[10px] text-muted-foreground">
           © 2026 VISAGE BARBER. TODOS OS DIREITOS RESERVADOS.
         </span>
-        <div className="flex gap-8 font-mono text-[10px] text-muted-foreground uppercase">
-          <span>Ver: 1.0.0-MVP</span>
-          <span>Encoding: UTF-8</span>
-        </div>
+        <span className="font-mono text-[10px] text-muted-foreground uppercase">
+          Projeto de TCC · Versão 1.0.0
+        </span>
       </div>
     </footer>
   );
