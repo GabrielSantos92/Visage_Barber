@@ -6,6 +6,7 @@ import { idDoBarbeiro } from '../../lib/barbeiroAtual';
 import { useAuth } from '../../contexts/AuthContext';
 import { supabase } from '../../lib/supabase';
 import { useTheme } from '../../contexts/ThemeContext';
+import RotuloMarca from '../../components/RotuloMarca';
 import { F, Theme } from '../../lib/theme';
 import ErroFetch from '../../components/ErroFetch';
 import AvisoDadosSalvos from '../../components/AvisoDadosSalvos';
@@ -82,7 +83,7 @@ export default function AgendaScreen() {
       refreshControl={<RefreshControl refreshing={saving} onRefresh={fetchDados} tintColor={C.accent} />}
     >
       <View style={s.pageHeader}>
-        <Text style={s.pageLabel}>DISPONIBILIDADE</Text>
+        <RotuloMarca texto="DISPONIBILIDADE" estilo={s.pageLabel} />
         <Text style={s.pageTitle}>Minha Agenda</Text>
       </View>
 

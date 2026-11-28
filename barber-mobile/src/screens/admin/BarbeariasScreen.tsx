@@ -12,6 +12,7 @@ import { Feather } from '@expo/vector-icons';
 import { supabase } from '../../lib/supabase';
 import { Tables } from '../../types/supabase';
 import { useTheme } from '../../contexts/ThemeContext';
+import RotuloMarca from '../../components/RotuloMarca';
 import { F, Theme } from '../../lib/theme';
 import ErroFetch from '../../components/ErroFetch';
 import { api } from '../../lib/api';
@@ -341,7 +342,7 @@ export default function BarbeariasScreen() {
     <View style={s.screen}>
       <View style={s.pageHeader}>
         <View>
-          <Text style={s.pageLabel}>GESTÃO</Text>
+          <RotuloMarca texto="GESTÃO" estilo={s.pageLabel} />
           <Text style={s.pageTitle}>Barbeiros</Text>
         </View>
         <TouchableOpacity style={s.addBtn} onPress={abrirCriar}>

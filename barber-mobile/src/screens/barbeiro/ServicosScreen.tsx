@@ -8,6 +8,7 @@ import { idDoBarbeiro } from '../../lib/barbeiroAtual';
 import { useAuth } from '../../contexts/AuthContext';
 import { supabase } from '../../lib/supabase';
 import { useTheme } from '../../contexts/ThemeContext';
+import RotuloMarca from '../../components/RotuloMarca';
 import { F, Theme } from '../../lib/theme';
 import ErroFetch from '../../components/ErroFetch';
 import { duracaoTotal, pausaAproveitavel, validarEtapas } from '../../lib/etapas';
@@ -77,7 +78,7 @@ export default function ServicosScreen() {
   return (
     <View style={s.screen}>
       <View style={s.pageHeader}>
-        <Text style={s.pageLabel}>CATÁLOGO</Text>
+        <RotuloMarca texto="CATÁLOGO" estilo={s.pageLabel} />
         <Text style={s.pageTitle}>Meus Serviços</Text>
       </View>
 

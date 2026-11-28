@@ -4,6 +4,7 @@ import { Feather } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
+import RotuloMarca from '../../components/RotuloMarca';
 import { F, Theme } from '../../lib/theme';
 import ErroFetch from '../../components/ErroFetch';
 import CartaoAtendimento from '../../components/barbeiro/CartaoAtendimento';
@@ -174,7 +175,7 @@ export default function AgendaBarbeiroScreen() {
   return (
     <View style={s.screen}>
       <View style={s.pageHeader}>
-        <Text style={s.pageLabel}>{TEXTOS_AGENDA.rotulo.toUpperCase()}</Text>
+        <RotuloMarca texto={TEXTOS_AGENDA.rotulo.toUpperCase()} estilo={s.pageLabel} />
         <Text style={s.pageTitle}>{TEXTOS_AGENDA.titulo}</Text>
       </View>
 

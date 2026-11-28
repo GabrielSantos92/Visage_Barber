@@ -8,6 +8,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { useAuth } from '../../contexts/AuthContext';
 import { supabase } from '../../lib/supabase';
 import { useTheme } from '../../contexts/ThemeContext';
+import RotuloMarca from '../../components/RotuloMarca';
 import { F, Theme } from '../../lib/theme';
 import ErroFetch from '../../components/ErroFetch';
 import AvisoDadosSalvos from '../../components/AvisoDadosSalvos';
@@ -146,7 +147,7 @@ export default function BarbeiroPerfilScreen() {
   return (
     <ScrollView style={s.screen} contentContainerStyle={{ paddingBottom: 40 }}>
       <View style={s.pageHeader}>
-        <Text style={s.pageLabel}>CONTA</Text>
+        <RotuloMarca texto="CONTA" estilo={s.pageLabel} />
         <Text style={s.pageTitle}>Meu Perfil</Text>
       </View>
 

@@ -4,6 +4,7 @@ import { Feather } from '@expo/vector-icons';
 import { useAuth } from '../../contexts/AuthContext';
 import { supabase } from '../../lib/supabase';
 import { useTheme } from '../../contexts/ThemeContext';
+import RotuloMarca from '../../components/RotuloMarca';
 import { F, Theme } from '../../lib/theme';
 import TelefoneInput from '../../components/TelefoneInput';
 import { telefoneParaCampo, telefoneParaSalvar, validarTelefone } from '../../lib/telefone';
@@ -106,7 +107,7 @@ export default function PerfilScreen() {
   return (
     <ScrollView style={s.screen} contentContainerStyle={{ paddingBottom: 40 }}>
       <View style={s.pageHeader}>
-        <Text style={s.pageLabel}>CONTA</Text>
+        <RotuloMarca texto="CONTA" estilo={s.pageLabel} />
         <Text style={s.pageTitle}>Meu Perfil</Text>
       </View>
 

@@ -7,6 +7,7 @@ import type { StackNavigationProp } from '@react-navigation/stack';
 import type { BarbeiroStackParamList, BarbeiroTabParamList } from '../../navigation/BarbeiroNavigator';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
+import RotuloMarca from '../../components/RotuloMarca';
 import { F, Theme } from '../../lib/theme';
 import ErroFetch from '../../components/ErroFetch';
 import CartaoAtendimento from '../../components/barbeiro/CartaoAtendimento';
@@ -161,7 +162,7 @@ export default function BarbeiroHomeScreen() {
   const cabecalhoDaPagina = (
     <View style={s.pageHeader}>
       <View>
-        <Text style={s.pageLabel}>{TEXTOS_PAINEL.rotulo.toUpperCase()}</Text>
+        <RotuloMarca texto={TEXTOS_PAINEL.rotulo.toUpperCase()} estilo={s.pageLabel} />
         <Text style={s.pageTitle}>{TEXTOS_PAINEL.titulo}</Text>
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>

@@ -7,6 +7,7 @@ import { ClienteStackParamList } from '../../navigation/ClienteNavigator';
 import { useAuth } from '../../contexts/AuthContext';
 import { supabase } from '../../lib/supabase';
 import { useTheme } from '../../contexts/ThemeContext';
+import RotuloMarca from '../../components/RotuloMarca';
 import { F, Theme } from '../../lib/theme';
 
 type Nav = StackNavigationProp<ClienteStackParamList>;
@@ -85,7 +86,7 @@ export default function VisagismoScreen() {
   return (
     <View style={s.screen}>
       <View style={s.pageHeader}>
-        <Text style={s.pageLabel}>VISAGISMO</Text>
+        <RotuloMarca texto="VISAGISMO" estilo={s.pageLabel} />
         <Text style={s.pageTitle}>Análise do Rosto</Text>
 
         <View style={s.headerBtns}>

@@ -10,6 +10,7 @@ import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { ClienteStackParamList } from '../../navigation/ClienteNavigator';
 import { useTheme } from '../../contexts/ThemeContext';
+import RotuloMarca from '../../components/RotuloMarca';
 import { F, Theme } from '../../lib/theme';
 import { api, ApiError, ErroConexao } from '../../lib/api';
 import AvisoPrivacidadeVisagismo from '../../components/AvisoPrivacidadeVisagismo';
@@ -138,7 +139,7 @@ export default function VisagismoFotoScreen() {
   return (
     <ScrollView style={s.screen} contentContainerStyle={{ paddingBottom: 40 }}>
       <View style={s.pageHeader}>
-        <Text style={s.pageLabel}>VISAGISMO IA</Text>
+        <RotuloMarca texto="VISAGISMO IA" estilo={s.pageLabel} />
         <Text style={s.pageTitle}>Análise por Foto</Text>
         <Text style={s.pageSub}>Envie uma foto do seu rosto para receber recomendações personalizadas de corte e estilo.</Text>
       </View>

@@ -8,6 +8,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { supabase } from '../../lib/supabase';
 import { Tables } from '../../types/supabase';
 import { useTheme } from '../../contexts/ThemeContext';
+import RotuloMarca from '../../components/RotuloMarca';
 import { F, Theme } from '../../lib/theme';
 import ErroFetch from '../../components/ErroFetch';
 import { ClienteStackParamList, ClienteTabParamList } from '../../navigation/ClienteNavigator';
@@ -242,7 +243,7 @@ export default function BookingScreen() {
   return (
     <View style={s.screen}>
       <View style={s.pageHeader}>
-        <Text style={s.pageLabel}>NOVO AGENDAMENTO</Text>
+        <RotuloMarca texto="NOVO AGENDAMENTO" estilo={s.pageLabel} />
         <Text style={s.pageTitle}>Agendar Horário</Text>
       </View>
 

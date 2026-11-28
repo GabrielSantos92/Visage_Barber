@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, FlatList, ActivityIndicator, RefreshControl } from 'react-native';
 import { supabase } from '../../lib/supabase';
 import { useTheme } from '../../contexts/ThemeContext';
+import RotuloMarca from '../../components/RotuloMarca';
 import { F, Theme } from '../../lib/theme';
 import ErroFetch from '../../components/ErroFetch';
 import { exibirTelefone } from '../../lib/telefone';
@@ -42,7 +43,7 @@ export default function UsuariosScreen() {
   return (
     <View style={s.screen}>
       <View style={s.pageHeader}>
-        <Text style={s.pageLabel}>GESTÃO</Text>
+        <RotuloMarca texto="GESTÃO" estilo={s.pageLabel} />
         <Text style={s.pageTitle}>Usuários</Text>
       </View>
 

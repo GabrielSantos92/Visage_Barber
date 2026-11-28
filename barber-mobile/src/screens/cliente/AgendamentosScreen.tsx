@@ -7,6 +7,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { supabase } from '../../lib/supabase';
 import { ClienteStackParamList } from '../../navigation/ClienteNavigator';
 import { useTheme } from '../../contexts/ThemeContext';
+import RotuloMarca from '../../components/RotuloMarca';
 import { F, Theme } from '../../lib/theme';
 import ErroFetch from '../../components/ErroFetch';
 import ConfirmarCancelamentoModal from '../../components/ConfirmarCancelamentoModal';
@@ -212,7 +213,7 @@ export default function AgendamentosScreen() {
   return (
     <View style={s.screen}>
       <View style={s.pageHeader}>
-        <Text style={s.pageLabel}>HISTÓRICO</Text>
+        <RotuloMarca texto="HISTÓRICO" estilo={s.pageLabel} />
         <Text style={s.pageTitle}>Meus Agendamentos</Text>
       </View>
 

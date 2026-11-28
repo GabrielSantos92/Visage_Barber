@@ -1,10 +1,13 @@
+import LogoMark from "./LogoMark";
+
 const Footer = () => {
   return (
     <footer className="border-t border-border mt-16 py-12">
       <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-12">
         <div className="md:col-span-2">
-          <div className="font-mono text-xs text-primary mb-6 uppercase tracking-[0.2em]">
-            Metric Technical Systems
+          <div className="flex items-center gap-3 mb-6">
+            <LogoMark className="h-10" />
+            <span className="font-mono text-xs text-primary uppercase tracking-[0.2em]">Visage Barber</span>
           </div>
           <p className="text-sm text-foreground max-w-sm font-mono leading-relaxed">
             Todos os protocolos executados com esterilização de grau ISO e

@@ -5,6 +5,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { useAuth } from '../../contexts/AuthContext';
 import { supabase } from '../../lib/supabase';
 import { useTheme } from '../../contexts/ThemeContext';
+import RotuloMarca from '../../components/RotuloMarca';
 import { F, Theme } from '../../lib/theme';
 import AvisoDadosSalvos from '../../components/AvisoDadosSalvos';
 import { useCacheDaTela } from '../../hooks/useCacheDaTela';
@@ -99,7 +100,7 @@ export default function AdminHomeScreen() {
 
       <View style={s.pageHeader}>
         <View>
-          <Text style={s.pageLabel}>PAINEL ADMINISTRATIVO</Text>
+          <RotuloMarca texto="PAINEL ADMINISTRATIVO" estilo={s.pageLabel} />
           <Text style={s.pageTitle}>Dashboard</Text>
         </View>
         <TouchableOpacity onPress={signOut}>
