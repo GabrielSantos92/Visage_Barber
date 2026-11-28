@@ -76,3 +76,49 @@ describe("Dashboard - Receita do mês", () => {
     expect(within(receita).getByText("financeiro indisponível")).toBeInTheDocument();
   });
 });
+
+describe("Dashboard - Comissões a pagar", () => {
+  it("admin: soma o saldo de todos os barbeiros e lista quem tem comissão a receber", async () => {
+    banco.papel = "admin";
+    banco.rpc.mockImplementation(async (fn: string) => {
+      if (fn === "financeiro_resumo") return { data: { faturamento: 0 }, error: null };
+      if (fn === "financeiro_barbeiros") return { data: [
+        { barbeiro_id: "b1", nome: "João", ativo: true, percentual: 50, servicos: 3, faturamento: 100, comissao: 50, saldo_pendente: "120.50" },
+        { barbeiro_id: "b2", nome: "Paulo", ativo: true, percentual: 50, servicos: 1, faturamento: 40, comissao: 20, saldo_pendente: 0 },
+        { barbeiro_id: "b3", nome: "Kiko", ativo: false, percentual: 50, servicos: 0, faturamento: 0, comissao: 0, saldo_pendente: 300 },
+      ], error: null };
+      return { data: null, error: null };
+    });
+    render(<MemoryRouter><Dashboard /></MemoryRouter>);
+    const card = await screen.findByTestId("comissoes-a-pagar");
+    expect(texto(card.textContent)).toContain("R$ 420,50");
+    // Ordem pelo maior saldo; quem nao tem saldo nao aparece
+    const nomes = within(card).getAllByText(/João|Kiko|Paulo/).map((e) => e.textContent?.replace("INATIVO", "").trim());
+    expect(nomes).toEqual(["Kiko", "João"]);
+    expect(within(card).getByText("INATIVO")).toBeInTheDocument();
+    expect(within(card).getByRole("link", { name: /Pagar comissões/ })).toHaveAttribute("href", "/admin/comissoes");
+    expect(banco.rpc).toHaveBeenCalledWith("financeiro_barbeiros", { p_inicio: mes.inicio, p_fim: mes.fim, p_servico_id: null });
+  });
+
+  it("sem saldo pendente: mostra zero e avisa que não há comissões", async () => {
+    banco.papel = "admin";
+    banco.rpc.mockImplementation(async (fn: string) => ({
+      data: fn === "financeiro_barbeiros" ? [{ barbeiro_id: "b1", nome: "João", ativo: true, saldo_pendente: 0 }] : fn === "financeiro_resumo" ? { faturamento: 0 } : null,
+      error: null,
+    }));
+    render(<MemoryRouter><Dashboard /></MemoryRouter>);
+    const card = await screen.findByTestId("comissoes-a-pagar");
+    expect(texto(card.textContent)).toContain("R$ 0,00");
+    expect(within(card).getByText("NENHUMA COMISSÃO PENDENTE")).toBeInTheDocument();
+  });
+
+  it("financeiro indisponível: não inventa valor", async () => {
+    banco.papel = "admin";
+    banco.rpc.mockImplementation(async (fn: string) => (fn === "financeiro_barbeiros"
+      ? { data: null, error: { message: "permission denied" } }
+      : { data: null, error: null }));
+    render(<MemoryRouter><Dashboard /></MemoryRouter>);
+    const card = await screen.findByTestId("comissoes-a-pagar");
+    expect(within(card).getByText("— financeiro indisponível")).toBeInTheDocument();
+  });
+});

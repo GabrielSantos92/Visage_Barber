@@ -21,7 +21,7 @@ Modelos de edição de imagem costumam redesenhar o rosto inteiro. Geramos uma m
 Cerca de US$ 0,17 por simulação completa (cerca de R$ 0,95): a análise custa centavos e o maior custo é a imagem. Por isso cada plano tem uma cota mensal de simulações, e o backend tem limite por usuário e um total diário, configuráveis.
 
 **7. Como vocês testaram?** (Lucas)
-São 792 testes automatizados: 501 no back-end, inclusive sobre o banco montado pelas migrations reais num PostgreSQL embutido, e 291 no site. O app foi testado manualmente em celular Android, por perfil. Limitação: não há testes automatizados no app nem testes de carga (trabalho futuro).
+São 795 testes automatizados: 501 no back-end, inclusive sobre o banco montado pelas migrations reais num PostgreSQL embutido, e 294 no site. O app foi testado manualmente em celular Android, por perfil. Limitação: não há testes automatizados no app nem testes de carga (trabalho futuro).
 
 **8. Por que Supabase e não um banco próprio?** (Gabriel)
 Ele entrega PostgreSQL, autenticação e regras de acesso por linha prontos, com plano gratuito para começar. Isso deixou o tempo para as regras de negócio.

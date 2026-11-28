@@ -2,14 +2,14 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { format, startOfMonth, startOfDay, endOfDay, isToday } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { TrendingUp, Users, Scissors, Calendar, Clock, CheckCircle2, XCircle, AlertCircle, DollarSign, Award } from "lucide-react";
+import { TrendingUp, Users, Scissors, Calendar, Clock, CheckCircle2, XCircle, AlertCircle, DollarSign, Award, Wallet, ArrowRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import Navbar from "@/components/Navbar";
 import { AdminNav } from "@/components/admin/AdminNav";
-import { Navigate } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import type { Enums } from "@/integrations/supabase/types";
-import { buscarResumo, intervaloDoPeriodo } from "@/lib/financeiro";
+import { buscarPorBarbeiro, buscarResumo, intervaloDoPeriodo, type LinhaBarbeiro } from "@/lib/financeiro";
 import { formatarReais } from "@/lib/pagamentos";
 import PainelBarbeiro from "@/components/barbeiro/PainelBarbeiro";
 import { buscarSituacoesWhatsapp, idsComSituacao, whatsappParaAdmin, type SituacaoPresenca } from "@/lib/whatsappAgendamentos";
@@ -67,6 +67,19 @@ const receitaKpi = (valor: number | null): KPI => ({
   icon: DollarSign,
 });
 
+// Comissoes a pagar: saldo acumulado de cada barbeiro (comissoes geradas menos
+// as ja pagas), o mesmo "Saldo a pagar" do Financeiro. Nao depende do periodo.
+interface ComissoesAPagar { total: number; barbeiros: { id: string; nome: string; ativo: boolean; saldo: number }[] }
+
+function resumirComissoes(linhas: Pick<LinhaBarbeiro, "barbeiro_id" | "nome" | "ativo" | "saldo_pendente">[]): ComissoesAPagar {
+  const total = linhas.reduce((s, b) => s + Number(b.saldo_pendente || 0), 0);
+  const barbeiros = linhas
+    .filter((b) => Number(b.saldo_pendente) >= 0.01)
+    .map((b) => ({ id: b.barbeiro_id, nome: b.nome, ativo: b.ativo, saldo: Number(b.saldo_pendente) }))
+    .sort((a, b) => b.saldo - a.saldo);
+  return { total: Math.round(total * 100) / 100, barbeiros };
+}
+
 const fadeUp = (i: number) => ({
   initial: { opacity: 0, y: 20 },
   animate: { opacity: 1, y: 0 },
@@ -91,6 +104,8 @@ function PainelAdmin() {
   const [loading, setLoading] = useState(true);
   // Indicadores que o dashboard do admin mobile tambem mostra
   const [destaque, setDestaque] = useState<{ criadosNoMes: number; maisRequisitado: string | null } | null>(null);
+  // null = financeiro indisponivel (nao inventa valor)
+  const [comissoes, setComissoes] = useState<ComissoesAPagar | null>(null);
 
   useEffect(() => {
     if (!user) return;
@@ -112,6 +127,7 @@ function PainelAdmin() {
       { data: barbeirosAtivos },
       { data: recentsData },
       { data: allStatus },
+      comissoesAPagar,
     ] = await Promise.all([
       supabase.from("agendamentos").select("*", { count: "exact", head: true })
         .gte("data_hora", todayStart).lte("data_hora", todayEnd),
@@ -124,7 +140,9 @@ function PainelAdmin() {
         .select("id, data_hora, status, cliente_id, preco, servicos(nome, preco), barbeiros(nome)")
         .order("data_hora", { ascending: false }).limit(8),
       supabase.from("agendamentos").select("status, created_at, barbeiro_id"),
+      buscarPorBarbeiro(mes).then(resumirComissoes).catch(() => null),
     ]);
+    setComissoes(comissoesAPagar);
 
     const counts: Record<Status, number> = { confirmado: 0, concluido: 0, cancelado: 0 };
     (allStatus ?? []).forEach(a => { if (a.status in counts) counts[a.status as Status]++; });
@@ -213,6 +231,47 @@ function PainelAdmin() {
               <Award size={14} className="text-foreground/40 shrink-0" />
             </div>
           </motion.div>
+        )}
+
+        {!loading && (
+          <motion.section {...fadeUp(5)} aria-label="Comissões a pagar" data-testid="comissoes-a-pagar"
+            className="border border-accent/40 mb-10">
+            <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-b border-border">
+              <div className="flex items-center gap-2">
+                <Wallet size={13} className="text-accent" />
+                <p className="font-mono text-[10px] tracking-[0.2em] text-foreground uppercase">Comissões a pagar</p>
+              </div>
+              <Link to="/admin/comissoes"
+                className="flex items-center gap-1 font-mono text-[9px] uppercase tracking-widest text-foreground hover:text-primary">
+                Pagar comissões <ArrowRight size={11} />
+              </Link>
+            </div>
+            {comissoes == null ? (
+              <p className="px-6 py-6 font-mono text-[10px] text-foreground/50">— financeiro indisponível</p>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-3">
+                <div className="px-6 py-6 border-b md:border-b-0 md:border-r border-border">
+                  <p className="text-3xl font-light tracking-tighter text-accent">{formatarReais(comissoes.total)}</p>
+                  <p className="font-mono text-[10px] text-foreground/50 mt-1">
+                    saldo de todos os barbeiros: comissões geradas menos as já pagas
+                  </p>
+                </div>
+                <div className="md:col-span-2 divide-y divide-border">
+                  {comissoes.barbeiros.length === 0 ? (
+                    <p className="px-6 py-6 font-mono text-[10px] text-foreground/50 tracking-widest">NENHUMA COMISSÃO PENDENTE</p>
+                  ) : comissoes.barbeiros.map((b) => (
+                    <div key={b.id} className="px-6 py-3 flex items-center justify-between gap-4">
+                      <p className="text-sm text-primary truncate">
+                        {b.nome}
+                        {!b.ativo && <span className="ml-2 font-mono text-[9px] text-foreground/40">INATIVO</span>}
+                      </p>
+                      <p className="font-mono text-sm text-primary">{formatarReais(b.saldo)}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </motion.section>
         )}
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
