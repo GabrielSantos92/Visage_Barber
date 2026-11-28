@@ -6,7 +6,7 @@ Quem responde: Alice (negócio, documentação, requisitos), Gabriel (arquitetur
 Para receber dinheiro real é preciso a conta do Mercado Pago da própria barbearia, verificada e com chave Pix. Integração, aprovação conferida no servidor e webhook assinado estão prontos e foram testados no ambiente de testes do Mercado Pago. Ir para produção é trocar as credenciais. O pagamento na barbearia funciona de verdade e gera a comissão.
 
 **2. Como vocês protegem os dados (LGPD)?** (Lucas)
-Pedimos consentimento a cada análise por foto. As fotos ficam em armazenamento privado, só do dono, e existe um aviso de privacidade. As notificações push não levam nome, horário nem serviço. No banco, cada perfil só acessa os próprios dados (Row Level Security).
+Antes da primeira análise por foto, o cliente aceita o aviso de privacidade, e o consentimento fica registrado com a versão do aviso. O servidor confere esse consentimento antes de cada envio de foto; se o aviso mudar, o cliente precisa aceitar de novo, e ele pode revogar no perfil. As fotos ficam em armazenamento privado, só do dono, e existe um aviso de privacidade. As notificações push não levam nome, horário nem serviço. No banco, cada perfil só acessa os próprios dados (Row Level Security).
 
 **3. E se alguém chamar a API direto, sem o app?** (Lucas)
 As regras estão no banco, não só na tela: conflito de horário, limite de 3 agendamentos por dia, preço congelado no agendamento e quem pode ver o quê. O preço enviado pelo app é ignorado.
