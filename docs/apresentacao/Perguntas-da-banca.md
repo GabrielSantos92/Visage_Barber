@@ -12,16 +12,16 @@ Antes da primeira análise por foto, o cliente aceita o aviso de privacidade, e 
 As regras estão no banco, não só na tela: conflito de horário, limite de 3 agendamentos por dia, preço congelado no agendamento e quem pode ver o quê. O preço enviado pelo app é ignorado.
 
 **4. A IA pode errar o formato do rosto?** (Gabriel)
-Pode. Por isso o resultado é uma recomendação, não uma decisão, e o cliente pode ajustar preferências (formal, despojado, sem barba). Usamos saída estruturada (JSON com esquema) para a resposta vir sempre no mesmo formato, e a simulação preserva o rosto original com uma máscara.
+Pode. Por isso o resultado é uma recomendação, não uma decisão, e o cliente pode ajustar preferências (estilo do corte, manter a barba atual, cor do cabelo). Usamos saída estruturada (JSON com esquema) para a resposta vir sempre no mesmo formato, e a simulação preserva o rosto original com uma máscara.
 
 **5. Por que a simulação não deforma o rosto?** (Gabriel)
-Modelos de edição de imagem costumam redesenhar o rosto inteiro. Geramos uma máscara só do cabelo e da barba (segmentação com Grounded SAM) e montamos o resultado sobre a foto original. O que está fora da máscara é a foto verdadeira.
+Modelos de edição de imagem costumam redesenhar o rosto inteiro. Geramos uma máscara só do cabelo e da barba (segmentação com Grounded SAM) e montamos o resultado sobre a foto original. O que está fora da máscara é a foto verdadeira. Antes de montar, o servidor alinha a imagem da IA com a foto original (escala e deslocamento); se mesmo alinhada ela não corresponder ao rosto, gera de novo uma vez e, falhando, mostra "tente novamente" em vez de um rosto deformado.
 
 **6. Quanto custa a IA? Isso não inviabiliza o negócio?** (Alice/Gabriel)
 Cerca de US$ 0,17 por simulação completa (cerca de R$ 0,95): a análise custa centavos e o maior custo é a imagem. Por isso cada plano tem uma cota mensal de simulações, e o backend tem limite por usuário e um total diário, configuráveis.
 
 **7. Como vocês testaram?** (Lucas)
-São 795 testes automatizados: 501 no back-end, inclusive sobre o banco montado pelas migrations reais num PostgreSQL embutido, e 294 no site. O app foi testado manualmente em celular Android, por perfil. Limitação: não há testes automatizados no app nem testes de carga (trabalho futuro).
+São 807 testes automatizados: 512 no back-end, inclusive sobre o banco montado pelas migrations reais num PostgreSQL embutido, e 295 no site. O app foi testado manualmente em celular Android, por perfil. Limitação: não há testes automatizados no app nem testes de carga (trabalho futuro).
 
 **8. Por que Supabase e não um banco próprio?** (Gabriel)
 Ele entrega PostgreSQL, autenticação e regras de acesso por linha prontos, com plano gratuito para começar. Isso deixou o tempo para as regras de negócio.
