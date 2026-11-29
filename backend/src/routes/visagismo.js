@@ -21,6 +21,7 @@ const router = express.Router();
 
 const { analisarVisagismo, montarPromptEdicao, editarCabeloBarba, visagismoAplicavel } = require('../services/gemini');
 const { alinharFoto, mascaraCabeloBarba, montarMascara, compor } = require('../services/imagem');
+const { alinharGerada } = require('../services/alinhamento');
 const { protegerVisagismo } = require('./privacidade');
 const { analiseEmPtBR } = require('../services/nomesCortes');
 const { normalizarPreferencias, partesEditaveis } = require('../services/personalizacao');
@@ -160,12 +161,39 @@ router.post('/imagem-referencia', async (req, res) => {
     // A segmentacao da original nao depende da imagem gerada: roda junto com ela.
     // `antes` e a mascara de sempre (cabelo + barba numa chamada so); o cabelo
     // sozinho serve para achar os fios antigos (services/imagem.js, montarMascara).
-    const [antes, cabeloAntesSeparado, gerado] = await Promise.all([
+    const [antes, cabeloAntesSeparado, geradoBruto] = await Promise.all([
       segmentar(original.png, partes),
       editaCabelo && !soCabelo ? segmentar(original.png, ['hair']) : null,
       editarCabeloBarba(original.png, prompt),
     ]);
     const cabeloAntes = soCabelo ? antes : cabeloAntesSeparado;
+
+    // A IA as vezes devolve o rosto deslocado ou maior: alinhamos com a
+    // original antes de compor. Se nem alinhada ela bate com a original (a IA
+    // redesenhou o rosto), tentamos mais uma vez; se falhar de novo, nao
+    // entregamos um rosto deformado (services/alinhamento.js).
+    const alinhar = async (imagem) => {
+      try {
+        const a = await alinharGerada({ original: original.png, gerado: imagem, mascara: antes, largura, altura });
+        console.log(`[visagismo] alinhamento: escala ${a.escala.toFixed(3)}, desloc ${(a.dx * largura).toFixed(0)}x${(a.dy * altura).toFixed(0)} px, correlacao ${a.correlacao.toFixed(3)} (sem alinhar ${a.semAlinhar.toFixed(3)})`);
+        return a;
+      } catch (e) {
+        console.error('[visagismo] alinhamento falhou, seguindo sem ele:', e.message);
+        return { png: imagem, confiavel: true };
+      }
+    };
+    let alinhada = await alinhar(geradoBruto);
+    if (!alinhada.confiavel) {
+      console.warn('[visagismo] imagem gerada nao corresponde a original; gerando de novo');
+      alinhada = await alinhar(await editarCabeloBarba(original.png, prompt));
+    }
+    if (!alinhada.confiavel) {
+      return res.status(502).json({
+        error: 'A IA não conseguiu manter o seu rosto nesta simulação. Tente gerar de novo.',
+        code: 'SIMULACAO_INCONSISTENTE',
+      });
+    }
+    const gerado = alinhada.png;
     // Contorno do corte novo, para ele nao sair cortado na borda do antigo
     const cabeloDepois = antes && editaCabelo ? await segmentar(gerado, ['hair']) : null;
 

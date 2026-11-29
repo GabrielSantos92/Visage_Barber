@@ -209,8 +209,9 @@ test('opcoes: todo estilo, barba e cor tem texto para a analise', () => {
 // Rotas, com IA, segmentacao e consentimento simulados
 // ---------------------------------------------------------------
 
-async function comRota({ gemini = {}, imagem = {}, cota = async () => ({ ok: true }) }, fn) {
+async function comRota({ gemini = {}, imagem = {}, alinhamento = null, cota = async () => ({ ok: true }) }, fn) {
   const k = {
+    alinhamento: require.resolve('../src/services/alinhamento'),
     gemini: require.resolve('../src/services/gemini'),
     imagem: require.resolve('../src/services/imagem'),
     privacidade: require.resolve('../src/routes/privacidade'),
@@ -224,6 +225,10 @@ async function comRota({ gemini = {}, imagem = {}, cota = async () => ({ ok: tru
   falso(k.imagem, { ...reais.imagem, ...imagem });
   falso(k.privacidade, { protegerVisagismo: (req, _res, next) => { req.usuario = { id: 'usuario-teste' }; next(); } });
   falso(k.cota, { cotaVisagismo: { consumir: cota } });
+  // Sem alinhamento simulado, a gerada passa como veio (as imagens falsas nao sao PNG)
+  falso(k.alinhamento, alinhamento ?? {
+    alinharGerada: async ({ gerado }) => ({ png: gerado, escala: 1, dx: 0, dy: 0, correlacao: 1, semAlinhar: 1, confiavel: true }),
+  });
   delete require.cache[k.rota];
 
   const app = express();
@@ -387,6 +392,67 @@ test('rota /imagem-referencia: segmentacao fora do ar entrega a imagem e avisa q
   assert.ok(registro.partes.every(p => p[0] === 'png'));
   assert.equal(registro.montou[0].antes, null);
   assert.equal(registro.compostaCom, undefined);
+});
+
+test('rota /imagem-referencia: compoe com a gerada ja alinhada a original', async () => {
+  const { registro, gemini, imagem } = pipelineFalso();
+  let composta = null;
+  const alinhamento = {
+    alinharGerada: async ({ gerado, mascara }) => {
+      registro.alinhadaCom = String(mascara);
+      return { png: Buffer.from(`alinhada ${gerado}`), escala: 1.04, dx: 0.01, dy: -0.02, correlacao: 0.8, semAlinhar: 0.3, confiavel: true };
+    },
+  };
+  const compor = async (_o, g) => { composta = String(g); return Buffer.from('final'); };
+  await comRota({ gemini, alinhamento, imagem: { ...imagem, compor } }, async (post) => {
+    const r = await post('/imagem-referencia', { imagem_base64: 'abc', analise: ANALISE });
+    assert.equal(r.status, 200);
+  });
+  // Mede fora da mascara de antes; cabelo novo, mascara e composicao usam a alinhada
+  assert.equal(registro.alinhadaCom, 'mascara hair,beard,mustache');
+  assert.equal(composta, 'alinhada gerada');
+  assert.equal(String(registro.montou[0].gerado), 'alinhada gerada');
+  assert.equal(registro.prompts.length, 1);
+});
+
+test('rota /imagem-referencia: gerada que nao bate com o rosto e refeita uma vez', async () => {
+  const { registro, gemini, imagem } = pipelineFalso();
+  const respostas = [false, true];
+  const alinhamento = {
+    alinharGerada: async ({ gerado }) => ({ png: gerado, escala: 1, dx: 0, dy: 0, correlacao: 0.5, semAlinhar: 0.5, confiavel: respostas.shift() }),
+  };
+  await comRota({ gemini, imagem, alinhamento }, async (post) => {
+    const r = await post('/imagem-referencia', { imagem_base64: 'abc', analise: ANALISE });
+    assert.equal(r.status, 200);
+  });
+  assert.equal(registro.prompts.length, 2);
+  assert.equal(registro.prompts[0], registro.prompts[1]);
+});
+
+test('rota /imagem-referencia: duas geradas que nao batem com o rosto nao chegam ao cliente', async () => {
+  const { registro, gemini, imagem } = pipelineFalso();
+  const alinhamento = {
+    alinharGerada: async ({ gerado }) => ({ png: gerado, escala: 1, dx: 0, dy: 0, correlacao: 0.1, semAlinhar: 0.1, confiavel: false }),
+  };
+  await comRota({ gemini, imagem, alinhamento }, async (post) => {
+    const r = await post('/imagem-referencia', { imagem_base64: 'abc', analise: ANALISE });
+    assert.equal(r.status, 502);
+    assert.equal(r.corpo.code, 'SIMULACAO_INCONSISTENTE');
+    assert.equal(r.corpo.base64, undefined);
+  });
+  assert.equal(registro.prompts.length, 2);
+  assert.equal(registro.compostaCom, undefined);
+});
+
+test('rota /imagem-referencia: erro no alinhamento nao derruba a simulacao', async () => {
+  const { registro, gemini, imagem } = pipelineFalso();
+  const alinhamento = { alinharGerada: async () => { throw new Error('quebrou'); } };
+  await comRota({ gemini, imagem, alinhamento }, async (post) => {
+    const r = await post('/imagem-referencia', { imagem_base64: 'abc', analise: ANALISE });
+    assert.equal(r.status, 200);
+  });
+  assert.equal(String(registro.montou[0].gerado), 'gerada');
+  assert.equal(registro.prompts.length, 1);
 });
 
 test('rota /imagem-referencia: pedido adulterado e recusado', async () => {
