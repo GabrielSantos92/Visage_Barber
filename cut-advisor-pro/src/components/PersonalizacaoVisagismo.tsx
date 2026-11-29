@@ -25,7 +25,7 @@ export default function PersonalizacaoVisagismo({
         mudam: seu rosto continua o mesmo.
       </p>
 
-      {GRUPOS_PERSONALIZACAO.map(({ campo, titulo, opcoes }) => (
+      {GRUPOS_PERSONALIZACAO.map(({ campo, titulo, dica, opcoes }) => (
         <fieldset key={campo} className="mb-5">
           <legend className="font-mono text-[9px] text-foreground tracking-[0.2em] uppercase mb-2">{titulo}</legend>
           <div className="flex flex-wrap gap-2">
@@ -54,6 +54,7 @@ export default function PersonalizacaoVisagismo({
               );
             })}
           </div>
+          {dica && <p className="text-[11px] text-muted-foreground leading-relaxed mt-2">{dica}</p>}
         </fieldset>
       ))}
 

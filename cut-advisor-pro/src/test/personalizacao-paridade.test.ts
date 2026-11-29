@@ -33,7 +33,7 @@ describe("opcoes do visagismo personalizado", () => {
 
   it("o backend aceita tudo que as telas enviam e recusa so o que elas bloqueiam", () => {
     const todas = combinacoes();
-    expect(todas).toHaveLength(6 * 3 * 7);
+    expect(todas).toHaveLength(6 * 7 * 7);
     for (const escolha of todas) {
       const envio = web.preferenciasParaEnvio(escolha);
       if (web.semMudanca(escolha)) {

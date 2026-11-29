@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const { once } = require('node:events');
 const express = require('express');
 const {
-  normalizarPreferencias, partesEditaveis, ESTILOS, BARBAS, CORES,
+  normalizarPreferencias, partesEditaveis, ESTILOS, BARBAS, BARBAS_APARADAS, CORES, EDICAO,
 } = require('../src/services/personalizacao');
 const {
   montarPromptAnalise, montarPromptEdicao, visagismoAplicavel, SCHEMA_VISAGISMO, PROMPT_ANALISE,
@@ -99,6 +99,53 @@ test('manter a barba: pede a barba como esta e nao usa a sugestao da IA', () => 
   assert.doesNotMatch(p, /Recommended beard|remove the beard/);
 });
 
+test('so barba, so bigode, barba e bigode e cavanhaque: estilo fixo do cliente, comprimento e acabamento da IA', () => {
+  const esperado = {
+    so_barba: /WITHOUT a mustache\. Shave the upper lip completely/,
+    so_bigode: /mustache ONLY\. Shave the cheeks, jawline, chin and neck completely/,
+    barba_bigode: /beard connected to a mustache/,
+    cavanhaque: /goatee connected to a mustache/,
+  };
+  assert.deepEqual(Object.keys(esperado).sort(), [...BARBAS_APARADAS].sort());
+  for (const barba of BARBAS_APARADAS) {
+    const p = montarPromptEdicao(ANALISE, { barba });
+    assert.match(p, esperado[barba], barba);
+    assert.match(p, /only where (facial hair|it) already grows/, barba);
+    assert.match(p, /Beard attributes: length: short, finish: matte/, barba);
+    // O formato sugerido pela IA (stubble, shape natural) nao entra
+    assert.doesNotMatch(p, /Recommended beard|shape: natural|keep the existing beard/, barba);
+    assert.ok(p.includes(EDICAO[barba]), barba);
+  }
+  // Sem recomendacao de barba aplicavel, fica so a linha fixa
+  const semIA = { recommendations: { hair: ANALISE.recommendations.hair, beard: [{ style: 'Não aplicável', style_en: 'not applicable', length: 'n/a' }] } };
+  const p = montarPromptEdicao(semIA, { barba: 'cavanhaque' });
+  assert.match(p, /goatee connected to a mustache/);
+  assert.doesNotMatch(p, /Beard attributes/);
+});
+
+test('so barba, so bigode, barba e bigode e cavanhaque: analise recebe o estilo e o aviso dos pelos que ja crescem', () => {
+  const nomes = { so_barba: 'Barba sem bigode', so_bigode: 'Bigode', barba_bigode: 'Barba e bigode', cavanhaque: 'Cavanhaque' };
+  for (const barba of BARBAS_APARADAS) {
+    const p = montarPromptAnalise({ barba });
+    assert.ok(p.includes(`style "${nomes[barba]}"`), barba);
+    assert.match(p, /só mostra pelos onde eles já crescem na foto/, barba);
+  }
+  for (const barba of ['sem', 'manter']) assert.doesNotMatch(montarPromptAnalise({ barba }), /já crescem na foto/);
+  assert.deepEqual(normalizarPreferencias({ barba: 'so_bigode', cor_cabelo: 'loiro' }), { barba: 'so_bigode', cor_cabelo: 'loiro' });
+});
+
+test('cor do cabelo com os novos estilos de barba: os pelos que ficam mantem a cor original', () => {
+  const casos = {
+    so_barba: 'eyebrows, eyelashes, beard and skin tone',
+    so_bigode: 'eyebrows, eyelashes, mustache and skin tone',
+    barba_bigode: 'eyebrows, eyelashes, beard, mustache and skin tone',
+    cavanhaque: 'eyebrows, eyelashes, goatee, mustache and skin tone',
+  };
+  for (const [barba, texto] of Object.entries(casos)) {
+    assert.ok(montarPromptEdicao(ANALISE, { barba, cor_cabelo: 'loiro' }).includes(`Keep the ${texto} in their original colors`), barba);
+  }
+});
+
 test('cor do cabelo: texto fixo da cor pedida, sobrancelhas e barba na cor original', () => {
   const p = montarPromptEdicao(ANALISE, { cor_cabelo: 'loiro' });
   assert.match(p, /Hair color: give the scalp hair a natural-looking golden blonde color/);
@@ -147,6 +194,10 @@ test('mascara: libera para edicao so o que vai mudar', () => {
   assert.deepEqual(partesEditaveis({ barba: 'manter' }), ['hair']);
   assert.deepEqual(partesEditaveis({ estilo: 'manter', barba: 'sem' }), ['beard', 'mustache']);
   assert.deepEqual(partesEditaveis({ estilo: 'manter', cor_cabelo: 'loiro', barba: 'manter' }), ['hair']);
+  for (const barba of BARBAS_APARADAS) {
+    assert.deepEqual(partesEditaveis({ barba }), ['hair', 'beard', 'mustache'], barba);
+    assert.deepEqual(partesEditaveis({ estilo: 'manter', barba }), ['beard', 'mustache'], barba);
+  }
 });
 
 test('opcoes: todo estilo, barba e cor tem texto para a analise', () => {

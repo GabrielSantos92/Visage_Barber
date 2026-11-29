@@ -27,7 +27,7 @@ export default function PersonalizacaoVisagismo({
         Diga o que você quer e a IA escolhe, dentro disso, o que mais combina com o seu rosto. Só cabelo e barba mudam: seu rosto continua o mesmo.
       </Text>
 
-      {GRUPOS_PERSONALIZACAO.map(({ campo, titulo, opcoes }) => (
+      {GRUPOS_PERSONALIZACAO.map(({ campo, titulo, dica, opcoes }) => (
         <View key={campo} style={s.grupo}>
           <Text style={s.grupoTitulo}>{titulo.toUpperCase()}</Text>
           <View style={s.opcoes} accessibilityRole="radiogroup" accessibilityLabel={titulo}>
@@ -48,6 +48,7 @@ export default function PersonalizacaoVisagismo({
               );
             })}
           </View>
+          {dica && <Text style={s.dica}>{dica}</Text>}
         </View>
       ))}
 
@@ -73,6 +74,7 @@ function makeStyles(C: Theme) {
     opcaoMarcada:      { backgroundColor: C.primary, borderColor: C.primary },
     opcaoTexto:        { fontFamily: F.mono, fontSize: 10, color: C.fg, letterSpacing: 1 },
     opcaoTextoMarcada: { color: C.primaryFg },
+    dica:              { fontFamily: F.sans, fontSize: 11, color: C.mutedFg, lineHeight: 16, marginTop: 8 },
     aviso:             { fontFamily: F.sans, fontSize: 12, color: C.destructive, lineHeight: 18 },
   });
 }

@@ -9,7 +9,8 @@ export type Preferencias = Partial<Record<CampoPreferencia, string>>;
 // valor '' = padrao (a IA decide / cor natural): nao e enviado ao backend
 type Opcao = { valor: string; rotulo: string; resumo?: string };
 
-export const GRUPOS_PERSONALIZACAO: { campo: CampoPreferencia; titulo: string; opcoes: Opcao[] }[] = [
+// dica: frase curta mostrada abaixo das opcoes do grupo
+export const GRUPOS_PERSONALIZACAO: { campo: CampoPreferencia; titulo: string; dica?: string; opcoes: Opcao[] }[] = [
   {
     campo: 'estilo',
     titulo: 'Estilo do corte',
@@ -25,10 +26,15 @@ export const GRUPOS_PERSONALIZACAO: { campo: CampoPreferencia; titulo: string; o
   {
     campo: 'barba',
     titulo: 'Barba',
+    dica: 'Só barba, só bigode, barba e bigode e cavanhaque são feitos a partir dos pelos que você já tem: a simulação apara e modela, mas não cria barba onde ela não cresce.',
     opcoes: [
       { valor: '', rotulo: 'A IA decide' },
       { valor: 'sem', rotulo: 'Sem barba', resumo: 'Sem barba' },
       { valor: 'manter', rotulo: 'Manter a atual', resumo: 'Barba atual mantida' },
+      { valor: 'so_barba', rotulo: 'Só barba', resumo: 'Só barba, sem bigode' },
+      { valor: 'so_bigode', rotulo: 'Só bigode', resumo: 'Só bigode' },
+      { valor: 'barba_bigode', rotulo: 'Barba e bigode', resumo: 'Barba e bigode' },
+      { valor: 'cavanhaque', rotulo: 'Cavanhaque', resumo: 'Cavanhaque' },
     ],
   },
   {

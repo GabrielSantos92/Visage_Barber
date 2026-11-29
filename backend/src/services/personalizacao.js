@@ -20,7 +20,16 @@ const ESTILOS = {
 const BARBAS = {
   sem: 'Sem barba: o cliente NÃO quer barba. A recomendação principal de barba deve ser o rosto barbeado (style "Sem barba", style_en "clean-shaven"), explicando em reason como isso valoriza o rosto.',
   manter: 'Manter a barba atual: o cliente quer a barba exatamente como está hoje (ou continuar sem barba, se não tiver). A recomendação principal de barba deve descrever a barba atual.',
+  so_barba: 'Só barba: o cliente quer barba SEM bigode (lábio superior raspado). A recomendação principal de barba deve ser uma barba sem bigode (style "Barba sem bigode", style_en "beard without mustache"), no comprimento e no contorno que mais valorizam o rosto.',
+  so_bigode: 'Só bigode: o cliente quer SÓ o bigode, com bochechas, queixo e pescoço raspados. A recomendação principal de barba deve ser um bigode (style "Bigode", style_en "mustache only"), no formato que mais valoriza o rosto.',
+  barba_bigode: 'Barba e bigode: o cliente quer barba e bigode juntos, ligados e bem aparados. A recomendação principal de barba deve ser barba com bigode (style "Barba e bigode", style_en "full beard with mustache"), no comprimento e no contorno que mais valorizam o rosto.',
+  cavanhaque: 'Cavanhaque: o cliente quer cavanhaque (pelos só no queixo e em volta da boca, com bigode ligado), bochechas e laterais da mandíbula raspadas. A recomendação principal de barba deve ser um cavanhaque (style "Cavanhaque", style_en "goatee with mustache"), no formato que mais valoriza o rosto.',
 };
+
+// Estilos de barba que partem dos pelos que o cliente ja tem: a mascara so
+// libera a barba e o bigode que existem na foto (services/imagem.js), entao a
+// simulacao apara e modela, mas nao cria barba onde ela nao cresce.
+const BARBAS_APARADAS = ['so_barba', 'so_bigode', 'barba_bigode', 'cavanhaque'];
 
 // pt: para a analise; en: para a edicao da imagem (os modelos de imagem
 // entendem melhor ingles)
@@ -76,6 +85,9 @@ function textoPersonalizacao(pref) {
   ];
   if (pref.estilo) linhas.push(`- Estilo: ${ESTILOS[pref.estilo]}`);
   if (pref.barba) linhas.push(`- Barba: ${BARBAS[pref.barba]}`);
+  if (BARBAS_APARADAS.includes(pref.barba)) {
+    linhas.push('  A simulação só mostra pelos onde eles já crescem na foto. Se o cliente não tem barba ou bigode suficiente para esse estilo, recomende-o mesmo assim e avise isso em "personalizacao".');
+  }
   if (pref.cor_cabelo) {
     linhas.push(`- Cor do cabelo: o cliente quer o cabelo ${CORES[pref.cor_cabelo].pt}. Considere essa cor ao escolher e descrever o corte.`);
   }
@@ -89,12 +101,21 @@ const EDICAO = {
   manterCorte: 'Hairstyle: keep the current haircut exactly as it is (same length, shape, volume and parting).',
   semBarba: 'Facial hair: remove the beard and mustache completely for a clean-shaven look. Show natural, freshly shaved skin with the same skin tone, texture and lighting as the rest of the face, keeping the original jawline, chin and lip contours.',
   manterBarba: 'Facial hair: keep the existing beard and mustache exactly as they are (same shape, length, density and color).',
+  so_barba: 'Facial hair: a neatly trimmed beard WITHOUT a mustache. Shave the upper lip completely and show natural, freshly shaved skin there with the same skin tone, texture and lighting as the rest of the face. Keep the beard only where facial hair already grows in the photo, with a clean outline.',
+  so_bigode: 'Facial hair: a neatly groomed mustache ONLY. Shave the cheeks, jawline, chin and neck completely and show natural, freshly shaved skin with the same skin tone, texture and lighting as the rest of the face, keeping the original jawline, chin and lip contours. Keep the mustache only where it already grows in the photo.',
+  barba_bigode: 'Facial hair: a well-groomed beard connected to a mustache, evenly trimmed with a clean, defined outline. Keep the facial hair only where it already grows in the photo; do not add hair to bare areas.',
+  cavanhaque: 'Facial hair: a goatee connected to a mustache (hair only on the chin and around the mouth). Shave the cheeks and the sides of the jawline completely and show natural, freshly shaved skin with the same skin tone, texture and lighting as the rest of the face. Keep the goatee only where facial hair already grows in the photo.',
+};
+
+// Pelos do rosto que continuam na cor original quando o cliente pinta o cabelo
+const PELOS_MANTIDOS = {
+  sem: [], so_barba: ['beard'], so_bigode: ['mustache'], cavanhaque: ['goatee', 'mustache'], barba_bigode: ['beard', 'mustache'],
 };
 
 function linhaCorDoCabelo(pref) {
-  const preservar = pref.barba === 'sem'
-    ? 'eyebrows, eyelashes and skin tone'
-    : 'eyebrows, eyelashes, beard and skin tone';
+  const pelos = Object.hasOwn(PELOS_MANTIDOS, pref.barba ?? '') ? PELOS_MANTIDOS[pref.barba] : ['beard'];
+  const itens = ['eyebrows', 'eyelashes', ...pelos];
+  const preservar = `${itens.join(', ')} and skin tone`;
   return `Hair color: give the scalp hair ${CORES[pref.cor_cabelo].en}, as a real professional salon coloring would look: natural strand-to-strand variation, shine and shadows that match the original lighting. Keep the ${preservar} in their original colors.`;
 }
 
@@ -109,6 +130,6 @@ function partesEditaveis(pref) {
 }
 
 module.exports = {
-  ESTILOS, BARBAS, CORES, EDICAO,
+  ESTILOS, BARBAS, BARBAS_APARADAS, CORES, EDICAO,
   normalizarPreferencias, textoPersonalizacao, linhaCorDoCabelo, partesEditaveis,
 };

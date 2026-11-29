@@ -12,7 +12,7 @@
 
 const { rodarPredicao, baixar, primeiraUrl, juntarTexto } = require('./replicate');
 const { mimeDoBase64 } = require('./imagem');
-const { textoPersonalizacao, linhaCorDoCabelo, EDICAO } = require('./personalizacao');
+const { textoPersonalizacao, linhaCorDoCabelo, EDICAO, BARBAS_APARADAS } = require('./personalizacao');
 
 const GOOGLE_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
 
@@ -306,6 +306,12 @@ function montarPromptEdicao(analise, preferencias = null) {
     linhas.push(EDICAO.semBarba);
   } else if (preferencias?.barba === 'manter') {
     linhas.push(EDICAO.manterBarba);
+  } else if (BARBAS_APARADAS.includes(preferencias?.barba)) {
+    // O estilo e o que o cliente marcou; da IA de analise entram so o
+    // comprimento e o acabamento (o formato ja esta na linha fixa)
+    linhas.push(EDICAO[preferencias.barba]);
+    const attr = naoAplicavel(barba) ? '' : atributos(barba, ['length', 'finish']);
+    if (attr) linhas.push(`Beard attributes: ${attr}`);
   } else if (!naoAplicavel(barba)) {
     linhas.push(`Recommended beard: ${barba.style_en || barba.style}`);
     const attr = atributos(barba, ['length', 'shape', 'outline', 'finish']);
