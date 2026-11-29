@@ -130,6 +130,15 @@ async function mascaraCabeloBarba(imagem, largura, altura, partes = ['hair', 'be
 // numa imagem de 1024 de largura) e diferenca (0-255) que conta como mudanca.
 const FAIXA_FIOS = 60;
 const LIMIAR_FIOS = 45;
+// Sombra e fios finos da linha do cabelo antigo: a original fica so um pouco
+// mais escura que a gerada (20 a 35 de brilho, medido em 29/11/2026) e ficava
+// fora da mascara, formando um contorno escuro na testa. Conta quando a gerada
+// (com a luz ja corrigida) e mais clara que a original por mais que isto.
+const LIMIAR_SOMBRA = 14;
+// So em volta do cabelo que SUMIU com o corte novo (franja, linha da testa).
+// Na costeleta, que existe nas duas fotos, a faixa alcancaria a ponta das
+// sobrancelhas (a gerada clareia a pele das temporas).
+const FAIXA_SOMBRA = 36;
 
 const escalaPx = (px, largura) => px * largura / 1024;
 
@@ -241,11 +250,18 @@ async function corrigirLuz(original, geradoRgb, mascara, largura, altura) {
 
 // Fios antigos que a segmentacao nao pegou e a IA removeu: na faixa em volta
 // do cabelo, onde a gerada (com a luz corrigida) difere muito da original.
-async function fiosRemovidos(original, geradoCorrigido, cabelo, largura, altura) {
+// `cabeloSumiu`: cabelo da original que nao esta na gerada (pode ser null).
+// `geradoBruto`: a gerada SEM a correcao de luz, para a regra da sombra: a
+// correcao mede a diferenca justamente na faixa da sombra, "aprende" a sombra
+// como luz e escurece a gerada ali, e a diferenca sumiria.
+async function fiosRemovidos(original, geradoCorrigido, cabelo, largura, altura, cabeloSumiu = null, geradoBruto = geradoCorrigido) {
   const faixa = await canal(await dilatar(cabelo, largura, altura, escalaPx(FAIXA_FIOS, largura)), largura, altura);
+  const perto = cabeloSumiu
+    ? await canal(await dilatar(cabeloSumiu, largura, altura, escalaPx(FAIXA_SOMBRA, largura)), largura, altura)
+    : null;
   const dentro = await canal(cabelo, largura, altura);
   const ler = b => sharp(b).resize(largura, altura, { fit: 'fill' }).removeAlpha().raw().toBuffer();
-  const [o, g] = await Promise.all([ler(original), ler(geradoCorrigido)]);
+  const [o, g, b] = await Promise.all([ler(original), ler(geradoCorrigido), ler(geradoBruto)]);
   const mudou = new Uint8Array(largura * altura);
   for (let i = 0; i < mudou.length; i++) {
     if (faixa[i] < 128 || dentro[i] > 127) continue;
@@ -254,11 +270,22 @@ async function fiosRemovidos(original, geradoCorrigido, cabelo, largura, altura)
       Math.abs(o[i * 3 + 1] - g[i * 3 + 1]),
       Math.abs(o[i * 3 + 2] - g[i * 3 + 2]),
     );
-    if (dif > LIMIAR_FIOS) mudou[i] = 255;
+    const clareou = (b[i * 3] + b[i * 3 + 1] + b[i * 3 + 2] - o[i * 3] - o[i * 3 + 1] - o[i * 3 + 2]) / 3;
+    if (dif > LIMIAR_FIOS || (perto && clareou > LIMIAR_SOMBRA && perto[i] > 127)) mudou[i] = 255;
   }
   // Sem erosao: fio de cabelo e fino e sumiria. A dilatacao junta os fios num
   // bloco; ruido solto na pele so troca pele por pele (com a luz corrigida).
   return dilatar(await paraPng(mudou, largura, altura), largura, altura, escalaPx(6, largura));
+}
+
+// Cabelo antigo onde a gerada nao tem cabelo; null sem as duas mascaras.
+async function cabeloQueSumiu(cabeloAntes, cabeloDepois, largura, altura) {
+  if (!cabeloAntes || !cabeloDepois) return null;
+  const [a, d] = await Promise.all([canal(cabeloAntes, largura, altura), canal(cabeloDepois, largura, altura)]);
+  const sumiu = new Uint8Array(largura * altura);
+  let n = 0;
+  for (let i = 0; i < sumiu.length; i++) if (a[i] > 127 && d[i] <= 127) { sumiu[i] = 255; n++; }
+  return n ? paraPng(sumiu, largura, altura) : null;
 }
 
 // `antes` e obrigatoria (a garantia do rosto); `cabeloAntes` e `cabeloDepois`
@@ -272,7 +299,8 @@ async function montarMascara({ original, gerado, antes, cabeloAntes, cabeloDepoi
     const previa = await unirMascaras([antes, cabelo], largura, altura);
     const geradoRgb = await sharp(gerado).resize(largura, altura, { fit: 'fill' }).removeAlpha().png().toBuffer();
     const corrigido = await corrigirLuz(original, geradoRgb, previa, largura, altura);
-    fios = await fiosRemovidos(original, corrigido, cabelo, largura, altura);
+    const sumiu = await cabeloQueSumiu(cabeloAntes, cabeloDepois, largura, altura);
+    fios = await fiosRemovidos(original, corrigido, cabelo, largura, altura, sumiu, geradoRgb);
   } catch (e) {
     console.error('[imagem] deteccao de fios antigos falhou, seguindo sem ela:', e.message);
   }

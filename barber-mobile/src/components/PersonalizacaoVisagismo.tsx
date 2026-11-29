@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { useTheme } from '../contexts/ThemeContext';
 import { F, Theme } from '../lib/theme';
-import { GRUPOS_PERSONALIZACAO, Preferencias, semMudanca } from '../lib/personalizacaoVisagismo';
+import { GRUPOS_PERSONALIZACAO, opcoesVisiveis, Preferencias, semMudanca } from '../lib/personalizacaoVisagismo';
 
 // Escolhas opcionais do visagismo personalizado (estilo, barba e cor do cabelo).
 // Cada grupo funciona como um conjunto de radios para o leitor de tela.
@@ -31,7 +31,7 @@ export default function PersonalizacaoVisagismo({
         <View key={campo} style={s.grupo}>
           <Text style={s.grupoTitulo}>{titulo.toUpperCase()}</Text>
           <View style={s.opcoes} accessibilityRole="radiogroup" accessibilityLabel={titulo}>
-            {opcoes.map((o) => {
+            {opcoesVisiveis(opcoes).map((o) => {
               const marcada = (valor[campo] ?? '') === o.valor;
               return (
                 <TouchableOpacity

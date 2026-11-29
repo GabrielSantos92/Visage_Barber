@@ -1,6 +1,6 @@
 import { SlidersHorizontal } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { GRUPOS_PERSONALIZACAO, Preferencias, semMudanca } from "@/lib/personalizacaoVisagismo";
+import { GRUPOS_PERSONALIZACAO, opcoesVisiveis, Preferencias, semMudanca } from "@/lib/personalizacaoVisagismo";
 
 // Escolhas opcionais do visagismo personalizado. Cada grupo e um conjunto de
 // radios nativos com aparencia de botao: teclado (setas) e leitor de tela
@@ -29,7 +29,7 @@ export default function PersonalizacaoVisagismo({
         <fieldset key={campo} className="mb-5">
           <legend className="font-mono text-[9px] text-foreground tracking-[0.2em] uppercase mb-2">{titulo}</legend>
           <div className="flex flex-wrap gap-2">
-            {opcoes.map((o) => {
+            {opcoesVisiveis(opcoes).map((o) => {
               const marcada = (valor[campo] ?? "") === o.valor;
               return (
                 <label

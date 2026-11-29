@@ -7,7 +7,10 @@ export type CampoPreferencia = 'estilo' | 'barba' | 'cor_cabelo';
 export type Preferencias = Partial<Record<CampoPreferencia, string>>;
 
 // valor '' = padrao (a IA decide / cor natural): nao e enviado ao backend
-type Opcao = { valor: string; rotulo: string; resumo?: string };
+// oculta: a opcao continua valendo no backend e no resumo das analises salvas,
+// mas nao aparece para escolher (estilos de barba escondidos ate o TCC em
+// 05/12/2026: a mascara nem sempre pega o bigode e a IA nao o raspa)
+type Opcao = { valor: string; rotulo: string; resumo?: string; oculta?: boolean };
 
 // dica: frase curta mostrada abaixo das opcoes do grupo
 export const GRUPOS_PERSONALIZACAO: { campo: CampoPreferencia; titulo: string; dica?: string; opcoes: Opcao[] }[] = [
@@ -26,15 +29,17 @@ export const GRUPOS_PERSONALIZACAO: { campo: CampoPreferencia; titulo: string; d
   {
     campo: 'barba',
     titulo: 'Barba',
-    dica: 'Só barba, só bigode, barba e bigode e só cavanhaque são feitos a partir dos pelos que você já tem: a simulação apara e modela, mas não cria barba onde ela não cresce.',
+    // Volta junto com as opcoes ocultas: dica: "Só barba, só bigode, barba e bigode e só cavanhaque
+    // são feitos a partir dos pelos que você já tem: a simulação apara e modela, mas não cria barba
+    // onde ela não cresce."
     opcoes: [
       { valor: '', rotulo: 'A IA decide' },
-      { valor: 'sem', rotulo: 'Sem barba', resumo: 'Sem barba' },
+      { valor: 'sem', rotulo: 'Sem barba', resumo: 'Sem barba', oculta: true },
       { valor: 'manter', rotulo: 'Manter a atual', resumo: 'Barba atual mantida' },
-      { valor: 'so_barba', rotulo: 'Só barba', resumo: 'Só barba, sem bigode' },
-      { valor: 'so_bigode', rotulo: 'Só bigode', resumo: 'Só bigode' },
-      { valor: 'barba_bigode', rotulo: 'Barba e bigode', resumo: 'Barba e bigode' },
-      { valor: 'cavanhaque', rotulo: 'Só cavanhaque', resumo: 'Só cavanhaque, sem bigode' },
+      { valor: 'so_barba', rotulo: 'Só barba', resumo: 'Só barba, sem bigode', oculta: true },
+      { valor: 'so_bigode', rotulo: 'Só bigode', resumo: 'Só bigode', oculta: true },
+      { valor: 'barba_bigode', rotulo: 'Barba e bigode', resumo: 'Barba e bigode', oculta: true },
+      { valor: 'cavanhaque', rotulo: 'Só cavanhaque', resumo: 'Só cavanhaque, sem bigode', oculta: true },
     ],
   },
   {
@@ -72,3 +77,6 @@ export function resumoPreferencias(p?: Preferencias | null): string[] {
     return opcao?.resumo ? [opcao.resumo] : [];
   });
 }
+
+// Opcoes que aparecem para escolher
+export const opcoesVisiveis = (opcoes: Opcao[]) => opcoes.filter((o) => !o.oculta);

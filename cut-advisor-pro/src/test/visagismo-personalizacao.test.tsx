@@ -76,7 +76,7 @@ describe("Visagismo personalizado", () => {
   it("envia o estilo, a barba e a cor escolhidos", async () => {
     await prepararFoto();
     escolher("Estilo do corte", "Formal");
-    escolher("Barba", "Sem barba");
+    escolher("Barba", "Manter a atual");
     escolher("Cor do cabelo", "Loiro");
     expect(grupo("Estilo do corte").getByRole("radio", { name: "Formal" })).toBeChecked();
     expect(grupo("Estilo do corte").getByRole("radio", { name: "A IA decide" })).not.toBeChecked();
@@ -84,9 +84,15 @@ describe("Visagismo personalizado", () => {
     await act(async () => { fireEvent.click(botaoAnalisar()); });
     expect(corpoDaAnalise()).toEqual({
       imagem_base64: expect.any(String),
-      preferencias: { estilo: "formal", barba: "sem", cor_cabelo: "loiro" },
+      preferencias: { estilo: "formal", barba: "manter", cor_cabelo: "loiro" },
     });
     expect(await screen.findByText("tela de resultado")).toBeInTheDocument();
+  });
+
+  it("na barba, so aparecem A IA decide e Manter a atual (as outras ficam ocultas ate o TCC)", async () => {
+    await prepararFoto();
+    const nomes = grupo("Barba").getAllByRole("radio").map((r) => r.closest("label")?.textContent);
+    expect(nomes).toEqual(["A IA decide", "Manter a atual"]);
   });
 
   it("voltar uma opcao para o padrao tira ela do pedido", async () => {
