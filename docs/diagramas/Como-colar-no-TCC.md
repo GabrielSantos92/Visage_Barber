@@ -6,9 +6,18 @@ Antes de começar, **salve uma cópia** do TCC com outro nome.
 
 Arquivos: a pasta `docs/diagramas` tem 35 imagens (`Figura01...` a `Figura35...`) e o Word `Descricoes-CDU-e-Dicionario-de-dados.docx`, com os quadros prontos e, no fim, a tabela "Figuras sugeridas" (legenda, arquivo e apêndice de cada figura).
 
-## 1. Figuras (a numeração delas no TCC é digitada à mão)
+## 1. Figuras
 
-Para cada figura: clique na imagem antiga → botão direito → **Alterar Imagem → De um Arquivo** → escolha o PNG novo. Assim a imagem nova fica no mesmo lugar e com a mesma largura. Depois corrija o número e o texto da legenda.
+A professora Mônica pediu numeração automática na legenda das figuras (comentário "Coloca automático" na Figura 1 do arquivo "31.10 - Monica REVISAR"). Hoje o número das figuras está digitado; os quadros já são automáticos. Os outros quatro comentários dela ("Melhorar a imagem" na arquitetura, "refazer" nos casos de uso, "Qual era a imagem?" no SD01 e "melhorar" no SD02) ficam resolvidos com as imagens novas desta tabela.
+
+Para cada figura, em ordem, da primeira à última:
+
+1. Clique na imagem antiga → botão direito → **Alterar Imagem → De um Arquivo** → escolha o PNG novo. Assim a imagem nova fica no mesmo lugar e com a mesma largura.
+2. Apague a linha da legenda digitada ("Figura 1 – ...").
+3. Clique na imagem → **Referências → Inserir Legenda**. Em **Rótulo**, escolha **Figura** (se não existir, **Novo Rótulo…** → digite "Figura"). Em **Posição**, **Acima do item selecionado**. No campo **Legenda**, depois de "Figura 1", digite " – " e o texto da coluna "Legenda nova" sem o "Figura N –". OK.
+4. Se a legenda nova sair com outra fonte ou alinhamento, use o **Pincel de Formatação** a partir de uma legenda de quadro.
+
+O Word numera sozinho; figura nova que entra no meio já empurra as seguintes.
 
 | No TCC hoje | Arquivo novo | Legenda nova |
 |---|---|---|
@@ -27,7 +36,7 @@ Para cada figura: clique na imagem antiga → botão direito → **Alterar Image
 | Figuras 17 a 27 (CP01 a CP11) | Figura22 a Figura32 | Figuras 22 a 32 (CP07 passa a "Painel e agenda do barbeiro"; CP11 a "Painel administrativo") |
 | **novas**, depois do CP11 | Figura33, Figura34 e Figura35 | Figura 33 – CP12 – Pagar atendimento; Figura 34 – CP13 – Financeiro e comissões; Figura 35 – CP14 – Notificações |
 
-Figura nova: copie uma figura existente com a legenda e a fonte, cole no lugar certo e troque a imagem como acima. A fonte de todas é "Fonte: elaboração dos autores (2026)."
+Figura nova: copie uma figura já feita (imagem, legenda automática e fonte), cole no lugar certo, troque a imagem e o texto da legenda. A fonte de todas é "Fonte: elaboração dos autores (2026)." Sete figuras de hoje ainda dizem "Fonte: adaptado de Visage Barber AV2, Grupo VII (2026)." (as Figuras 5, 6, 7, 10, 12, 13 e 14 antigas: os dois BPMN, o AC03 e os SD01, SD03, SD04 e SD05); como foram refeitas, troque também.
 
 Como os números das figuras subiram, procure no texto (Ctrl+L) por "Figura 5", "Figura 6"... até "Figura 27" e corrija as citações no texto corrido.
 
@@ -50,6 +59,6 @@ Depois de colar: **Ctrl+A** e **F9** para o Word renumerar os quadros (o dicion�
 
 ## 4. No fim
 
-1. Atualize a **Lista de Figuras** e a **Lista de Quadros** do início. Elas foram digitadas à mão, então é preciso acrescentar as linhas novas, mudar os números e conferir as páginas.
+1. Troque a **Lista de Figuras** e a **Lista de Quadros** do início (hoje digitadas à mão) por listas automáticas: apague as linhas da lista, deixando o título; com o cursor logo abaixo do título, **Referências → Inserir Índice de Ilustrações** → **Rótulo da legenda: Figura** → OK. Repita na Lista de Quadros com **Rótulo da legenda: Quadro**. Depois disso, qualquer mudança se resolve com botão direito na lista → **Atualizar Campo → Atualizar o índice inteiro**.
 2. Botão direito no Sumário → **Atualizar Campo → Atualizar o índice inteiro**.
 3. Exporte para PDF e confira se nenhuma figura ficou cortada ou sozinha numa página com a legenda na página seguinte.
