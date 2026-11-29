@@ -18,7 +18,7 @@
     },
     "android": {
       "package": "com.visagebarber.app",
-      "versionCode": 14,
+      "versionCode": 15,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#080808"
