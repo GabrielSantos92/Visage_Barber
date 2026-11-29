@@ -39,4 +39,4 @@ Ainda não: é trabalho futuro. Exige rever duas regras do banco, o limite diár
 O site funciona em qualquer navegador, inclusive no iPhone. O app foi publicado para Android; como é React Native, a versão iOS é viável, mas exige a conta de desenvolvedor da Apple (trabalho futuro).
 
 **13. De onde vem o "74% preferem agendar online"?** (Alice)
-⚠ Conferir a fonte citada no texto do TCC antes da apresentação. A banca pode pedir.
+O texto do TCC cita "(MINDMINERS apud PRIT, 2025)": o dado aparece no blog da Prit ("De acordo com a MindMiners, 74% dos brasileiros preferem marcar serviços online.", em "Os 5 melhores apps de agendamento para barbearias"). Resposta honesta: "É um dado da MindMiners, que encontramos citado num artigo do setor; por isso usamos apud. Ele indica a tendência, e o nosso foco é a barbearia pequena, que ainda agenda por mensagem." Ponto fraco: a Prit é uma empresa de agendamento e não dá o link do estudo original.

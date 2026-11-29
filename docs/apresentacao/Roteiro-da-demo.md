@@ -4,7 +4,7 @@ Slide 13 ("DEMONSTRAÇÃO"). Gabriel mostra o cliente (2:30); Lucas mostra o bar
 
 ## Preparar na véspera (04/12) — ensaiar o roteiro inteiro uma vez
 1. **Conta de cliente só para a demo** (ex.: "Cliente Demo"), criada no site e com e-mail confirmado. Não usar a conta pessoal: ela já tem muitos agendamentos, e o sistema limita a 3 por dia e bloqueia serviços repetidos no mesmo dia.
-2. **Celular com o APK 11**, logado como **Eliselton** (`eli@gmail.com`), com notificações permitidas, carregado e com som/vibração ligados.
+2. **Celular com o APK 12** (versionCode 12, build EAS 9bea2857; o link do build expira em 12/12), logado como **Eliselton** (`eli@gmail.com`), com notificações permitidas, carregado e com som/vibração ligados.
 3. **Navegador com três janelas** (ou perfis): uma para o cliente da demo, uma para o Eliselton e uma para o admin (`admin@gmail.com`), já logadas em https://visage-barber.onrender.com.
 4. **Foto para o visagismo** salva no computador (rosto de frente, boa luz), além de uma **análise já salva** na conta da demo (plano B).
 5. Conferir que o backend responde: abrir https://visage-backend-vnfg.onrender.com/api/pagamentos/config (deve mostrar `{"online":false,...}`).

@@ -9,7 +9,7 @@ Estimativa para planejamento, feita em 28/11/2026. Mude as premissas à vontade:
 | Render (backend, plano Starter 0.5 CPU / 512 MB) | US$ 7/mês | render.com/pricing; o site estático é grátis |
 | Supabase Pro | US$ 25/mês | hoje o projeto usa o plano gratuito; Pro ao escalar |
 | Análise do rosto (Gemini 3 Flash no Replicate) | ≈ US$ 0,01 | US$ 0,50 por 1M de tokens de entrada, US$ 3,00 de saída |
-| Simulação (Nano Banana Pro no Replicate) | ≈ US$ 0,15 | sites de comparação indicam US$ 0,15 a 0,18 por imagem; conferir em replicate.com |
+| Simulação (Nano Banana Pro no Replicate) | ≈ US$ 0,15 | preço oficial em replicate.com/google/nano-banana-pro (conferido em 28/11/2026): US$ 0,15 por imagem em 1K ou 2K (US$ 0,30 em 4K); o backend usa a resolução padrão, 2K |
 | Máscara (Grounded SAM no Replicate) | ≈ US$ 0,01 | cobrança por tempo de GPU |
 | **Simulação completa** | **≈ US$ 0,17 ≈ R$ 0,95** | análise + máscara + imagem |
 | Impostos | ≈ 6% da receita | Simples Nacional, faixa inicial (Anexo III) |
