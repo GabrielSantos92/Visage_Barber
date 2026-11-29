@@ -104,7 +104,7 @@ test('so barba, so bigode, barba e bigode e cavanhaque: estilo fixo do cliente, 
     so_barba: /WITHOUT a mustache\. Shave the upper lip completely/,
     so_bigode: /mustache ONLY\. Shave the cheeks, jawline, chin and neck completely/,
     barba_bigode: /beard connected to a mustache/,
-    cavanhaque: /goatee connected to a mustache/,
+    cavanhaque: /chin goatee ONLY, without a mustache/,
   };
   assert.deepEqual(Object.keys(esperado).sort(), [...BARBAS_APARADAS].sort());
   for (const barba of BARBAS_APARADAS) {
@@ -119,12 +119,12 @@ test('so barba, so bigode, barba e bigode e cavanhaque: estilo fixo do cliente, 
   // Sem recomendacao de barba aplicavel, fica so a linha fixa
   const semIA = { recommendations: { hair: ANALISE.recommendations.hair, beard: [{ style: 'Não aplicável', style_en: 'not applicable', length: 'n/a' }] } };
   const p = montarPromptEdicao(semIA, { barba: 'cavanhaque' });
-  assert.match(p, /goatee connected to a mustache/);
+  assert.match(p, /chin goatee ONLY, without a mustache/);
   assert.doesNotMatch(p, /Beard attributes/);
 });
 
 test('so barba, so bigode, barba e bigode e cavanhaque: analise recebe o estilo e o aviso dos pelos que ja crescem', () => {
-  const nomes = { so_barba: 'Barba sem bigode', so_bigode: 'Bigode', barba_bigode: 'Barba e bigode', cavanhaque: 'Cavanhaque' };
+  const nomes = { so_barba: 'Barba sem bigode', so_bigode: 'Bigode', barba_bigode: 'Barba e bigode', cavanhaque: 'Cavanhaque sem bigode' };
   for (const barba of BARBAS_APARADAS) {
     const p = montarPromptAnalise({ barba });
     assert.ok(p.includes(`style "${nomes[barba]}"`), barba);
@@ -139,7 +139,7 @@ test('cor do cabelo com os novos estilos de barba: os pelos que ficam mantem a c
     so_barba: 'eyebrows, eyelashes, beard and skin tone',
     so_bigode: 'eyebrows, eyelashes, mustache and skin tone',
     barba_bigode: 'eyebrows, eyelashes, beard, mustache and skin tone',
-    cavanhaque: 'eyebrows, eyelashes, goatee, mustache and skin tone',
+    cavanhaque: 'eyebrows, eyelashes, goatee and skin tone',
   };
   for (const [barba, texto] of Object.entries(casos)) {
     assert.ok(montarPromptEdicao(ANALISE, { barba, cor_cabelo: 'loiro' }).includes(`Keep the ${texto} in their original colors`), barba);

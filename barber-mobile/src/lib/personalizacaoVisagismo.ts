@@ -26,7 +26,7 @@ export const GRUPOS_PERSONALIZACAO: { campo: CampoPreferencia; titulo: string; d
   {
     campo: 'barba',
     titulo: 'Barba',
-    dica: 'Só barba, só bigode, barba e bigode e cavanhaque são feitos a partir dos pelos que você já tem: a simulação apara e modela, mas não cria barba onde ela não cresce.',
+    dica: 'Só barba, só bigode, barba e bigode e só cavanhaque são feitos a partir dos pelos que você já tem: a simulação apara e modela, mas não cria barba onde ela não cresce.',
     opcoes: [
       { valor: '', rotulo: 'A IA decide' },
       { valor: 'sem', rotulo: 'Sem barba', resumo: 'Sem barba' },
@@ -34,7 +34,7 @@ export const GRUPOS_PERSONALIZACAO: { campo: CampoPreferencia; titulo: string; d
       { valor: 'so_barba', rotulo: 'Só barba', resumo: 'Só barba, sem bigode' },
       { valor: 'so_bigode', rotulo: 'Só bigode', resumo: 'Só bigode' },
       { valor: 'barba_bigode', rotulo: 'Barba e bigode', resumo: 'Barba e bigode' },
-      { valor: 'cavanhaque', rotulo: 'Cavanhaque', resumo: 'Cavanhaque' },
+      { valor: 'cavanhaque', rotulo: 'Só cavanhaque', resumo: 'Só cavanhaque, sem bigode' },
     ],
   },
   {

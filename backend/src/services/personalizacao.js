@@ -23,7 +23,7 @@ const BARBAS = {
   so_barba: 'Só barba: o cliente quer barba SEM bigode (lábio superior raspado). A recomendação principal de barba deve ser uma barba sem bigode (style "Barba sem bigode", style_en "beard without mustache"), no comprimento e no contorno que mais valorizam o rosto.',
   so_bigode: 'Só bigode: o cliente quer SÓ o bigode, com bochechas, queixo e pescoço raspados. A recomendação principal de barba deve ser um bigode (style "Bigode", style_en "mustache only"), no formato que mais valoriza o rosto.',
   barba_bigode: 'Barba e bigode: o cliente quer barba e bigode juntos, ligados e bem aparados. A recomendação principal de barba deve ser barba com bigode (style "Barba e bigode", style_en "full beard with mustache"), no comprimento e no contorno que mais valorizam o rosto.',
-  cavanhaque: 'Cavanhaque: o cliente quer cavanhaque (pelos só no queixo e em volta da boca, com bigode ligado), bochechas e laterais da mandíbula raspadas. A recomendação principal de barba deve ser um cavanhaque (style "Cavanhaque", style_en "goatee with mustache"), no formato que mais valoriza o rosto.',
+  cavanhaque: 'Só cavanhaque: o cliente quer cavanhaque SEM bigode (pelos só no queixo e logo abaixo do lábio inferior), com lábio superior, bochechas e laterais da mandíbula raspados. A recomendação principal de barba deve ser um cavanhaque sem bigode (style "Cavanhaque sem bigode", style_en "chin goatee without mustache"), no formato que mais valoriza o rosto.',
 };
 
 // Estilos de barba que partem dos pelos que o cliente ja tem: a mascara so
@@ -104,12 +104,12 @@ const EDICAO = {
   so_barba: 'Facial hair: a neatly trimmed beard WITHOUT a mustache. Shave the upper lip completely and show natural, freshly shaved skin there with the same skin tone, texture and lighting as the rest of the face. Keep the beard only where facial hair already grows in the photo, with a clean outline.',
   so_bigode: 'Facial hair: a neatly groomed mustache ONLY. Shave the cheeks, jawline, chin and neck completely and show natural, freshly shaved skin with the same skin tone, texture and lighting as the rest of the face, keeping the original jawline, chin and lip contours. Keep the mustache only where it already grows in the photo.',
   barba_bigode: 'Facial hair: a well-groomed beard connected to a mustache, evenly trimmed with a clean, defined outline. Keep the facial hair only where it already grows in the photo; do not add hair to bare areas.',
-  cavanhaque: 'Facial hair: a goatee connected to a mustache (hair only on the chin and around the mouth). Shave the cheeks and the sides of the jawline completely and show natural, freshly shaved skin with the same skin tone, texture and lighting as the rest of the face. Keep the goatee only where facial hair already grows in the photo.',
+  cavanhaque: 'Facial hair: a chin goatee ONLY, without a mustache (hair only on the chin and just below the lower lip). Shave the upper lip, the cheeks and the sides of the jawline completely and show natural, freshly shaved skin with the same skin tone, texture and lighting as the rest of the face, keeping the original lip contours. Keep the goatee only where facial hair already grows in the photo.',
 };
 
 // Pelos do rosto que continuam na cor original quando o cliente pinta o cabelo
 const PELOS_MANTIDOS = {
-  sem: [], so_barba: ['beard'], so_bigode: ['mustache'], cavanhaque: ['goatee', 'mustache'], barba_bigode: ['beard', 'mustache'],
+  sem: [], so_barba: ['beard'], so_bigode: ['mustache'], cavanhaque: ['goatee'], barba_bigode: ['beard', 'mustache'],
 };
 
 function linhaCorDoCabelo(pref) {
