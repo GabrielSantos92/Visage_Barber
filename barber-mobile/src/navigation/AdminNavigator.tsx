@@ -6,6 +6,7 @@ import UsuariosScreen from '../screens/admin/UsuariosScreen';
 import BarbeariasScreen from '../screens/admin/BarbeariasScreen';
 import FinanceiroAdminScreen from '../screens/admin/FinanceiroAdminScreen';
 import { useTheme } from '../contexts/ThemeContext';
+import { useEspacoBotoesAndroid } from '../hooks/useEspacoBotoesAndroid';
 import { F } from '../lib/theme';
 
 export type AdminTabParamList = {
@@ -33,6 +34,7 @@ const TAB_LABELS: Record<string, string> = {
 
 export default function AdminNavigator() {
   const { C } = useTheme();
+  const espacoBotoes = useEspacoBotoesAndroid();
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
@@ -46,8 +48,8 @@ export default function AdminNavigator() {
           backgroundColor: C.card,
           borderTopWidth: 1,
           borderTopColor: C.border,
-          height: 60,
-          paddingBottom: 8,
+          height: 60 + espacoBotoes,
+          paddingBottom: 8 + espacoBotoes,
           paddingTop: 8,
         },
         tabBarLabelStyle: {

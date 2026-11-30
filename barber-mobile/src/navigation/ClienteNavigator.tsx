@@ -19,6 +19,7 @@ import NotificacoesScreen from '../screens/NotificacoesScreen';
 import { AnaliseSalva } from '../lib/visagismoSalvos';
 import { usePushToken } from '../hooks/usePushToken';
 import { useTheme } from '../contexts/ThemeContext';
+import { useEspacoBotoesAndroid } from '../hooks/useEspacoBotoesAndroid';
 import { F } from '../lib/theme';
 
 export type ClienteTabParamList = {
@@ -65,6 +66,7 @@ const TAB_LABELS: Record<string, string> = {
 
 function ClienteTabs() {
   const { C } = useTheme();
+  const espacoBotoes = useEspacoBotoesAndroid();
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
@@ -78,8 +80,8 @@ function ClienteTabs() {
           backgroundColor: C.card,
           borderTopWidth: 1,
           borderTopColor: C.border,
-          height: 60,
-          paddingBottom: 8,
+          height: 60 + espacoBotoes,
+          paddingBottom: 8 + espacoBotoes,
           paddingTop: 8,
         },
         tabBarLabelStyle: {
