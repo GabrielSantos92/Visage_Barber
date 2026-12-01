@@ -65,7 +65,7 @@ const ServicesSection = () => {
                     {String(i + 1).padStart(3, "0")}
                   </span>
                   <div>
-                    <h4 className="text-xl md:text-2xl font-bold uppercase tracking-tight">
+                    <h4 className="text-xl md:text-2xl font-bold uppercase tracking-tight group-hover:text-primary-foreground">
                       {svc.nome}
                     </h4>
                     {svc.descricao && (
