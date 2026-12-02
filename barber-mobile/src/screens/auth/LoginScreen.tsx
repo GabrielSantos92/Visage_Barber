@@ -3,7 +3,7 @@ import {
   View, Text, TextInput, TouchableOpacity, StyleSheet,
   KeyboardAvoidingView, ActivityIndicator, ScrollView,
 } from 'react-native';
-import { Feather } from '@expo/vector-icons';
+import { AntDesign, Feather } from '@expo/vector-icons';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { AuthStackParamList } from '../../navigation/AuthNavigator';
 import { useAuth } from '../../contexts/AuthContext';
@@ -16,12 +16,13 @@ type Props = { navigation: StackNavigationProp<AuthStackParamList, 'Login'> };
 export default function LoginScreen({ navigation }: Props) {
   const { C } = useTheme();
   const s = React.useMemo(() => makeStyles(C), [C]);
-  const { entrar } = useAuth();
+  const { entrar, entrarComGoogle } = useAuth();
 
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
   const [mostrarSenha, setMostrarSenha] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
   const [erro, setErro] = useState('');
   const senhaRef = useRef<TextInput>(null);
 
@@ -32,6 +33,16 @@ export default function LoginScreen({ navigation }: Props) {
     // Conta de barbeiro nao entra pela Area do Cliente (AuthContext.entrar)
     const falha = await entrar(email.trim(), senha, 'cliente');
     setLoading(false);
+    if (falha) setErro(falha);
+  }
+
+  async function handleGoogle() {
+    if (loading || googleLoading) return;
+    setErro('');
+    setGoogleLoading(true);
+    // Conta de barbeiro tambem e recusada aqui (AuthContext.entrarComGoogle)
+    const falha = await entrarComGoogle();
+    setGoogleLoading(false);
     if (falha) setErro(falha);
   }
 
@@ -101,7 +112,7 @@ export default function LoginScreen({ navigation }: Props) {
               </View>
             )}
 
-            <TouchableOpacity style={s.btnPrimary} onPress={handleLogin} disabled={loading}>
+            <TouchableOpacity style={s.btnPrimary} onPress={handleLogin} disabled={loading || googleLoading}>
               {loading
                 ? <ActivityIndicator color={C.primaryFg} size="small" />
                 : <Text style={s.btnPrimaryText}>ENTRAR</Text>}
@@ -112,6 +123,15 @@ export default function LoginScreen({ navigation }: Props) {
               <Text style={s.dividerText}>OU</Text>
               <View style={s.dividerLine} />
             </View>
+
+            <TouchableOpacity style={s.btnGoogle} onPress={handleGoogle} disabled={loading || googleLoading}>
+              {googleLoading
+                ? <ActivityIndicator color={C.fg} size="small" />
+                : <>
+                    <AntDesign name="google" size={14} color={C.fg} />
+                    <Text style={s.btnSecondaryText}>ENTRAR COM GOOGLE</Text>
+                  </>}
+            </TouchableOpacity>
 
             <TouchableOpacity style={s.btnSecondary} onPress={() => navigation.navigate('Register')}>
               <Text style={s.btnSecondaryText}>CRIAR CONTA</Text>
@@ -154,6 +174,7 @@ function makeStyles(C: Theme) {
     dividerLine:      { flex: 1, height: 1, backgroundColor: C.border },
     dividerText:      { fontFamily: F.mono, fontSize: 10, color: C.mutedFg, marginHorizontal: 12, letterSpacing: 1.5 },
     btnSecondary:     { borderWidth: 1, borderColor: C.border, paddingVertical: 16, alignItems: 'center' },
+    btnGoogle:        { borderWidth: 1, borderColor: C.border, paddingVertical: 16, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 10, marginBottom: 12 },
     btnSecondaryText: { fontFamily: F.mono, fontSize: 11, color: C.fg, letterSpacing: 2.5 },
     forgotBtn:        { alignItems: 'center', paddingVertical: 14 },
     forgotText:       { fontFamily: F.mono, fontSize: 10, color: C.mutedFg, letterSpacing: 1.5 },

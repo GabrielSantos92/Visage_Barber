@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Linking } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as WebBrowser from 'expo-web-browser';
 import { Session, User, isAuthRetryableFetchError } from '@supabase/supabase-js';
 import { LIMITE_RENOVACAO_MS, supabase } from '../lib/supabase';
 import { removerAparelho } from '../lib/pushNotificacoes';
@@ -39,6 +40,12 @@ function esquecerPapelSalvo() {
   AsyncStorage.removeItem(CHAVE_PAPEL).catch(() => {});
 }
 
+// Retorno do login com Google. Precisa estar em Redirect URLs no Supabase Auth.
+// Caminho proprio (nao auth/callback) para o processUrl, que cuida da
+// redefinicao de senha, nao tratar este retorno.
+const RETORNO_GOOGLE = 'visagebarber://login-google';
+const FALHA_GOOGLE = 'Não foi possível entrar com Google. Tente novamente.';
+
 interface AuthContextType {
   user: User | null;
   session: Session | null;
@@ -52,6 +59,9 @@ interface AuthContextType {
   // Login com email e senha pela tela de uma area (cliente ou barbeiro).
   // Devolve null se entrou, ou a mensagem para mostrar na tela.
   entrar: (email: string, senha: string, area: AreaDeLogin) => Promise<string | null>;
+  // Login com Google (so na Area do Cliente, como no site). Devolve null se
+  // entrou ou se a pessoa fechou a tela do Google; senao, a mensagem.
+  entrarComGoogle: () => Promise<string | null>;
   // Login feito e papel da conta ainda em conferencia: o RootNavigator continua
   // na tela de login ate a area ser liberada ou recusada
   conferindoLogin: boolean;
@@ -67,6 +77,7 @@ const AuthContext = createContext<AuthContextType>({
   reconectando: false,
   tentarReconectar: async () => {},
   entrar: async () => null,
+  entrarComGoogle: async () => null,
   conferindoLogin: false,
   signOut: async () => {},
 });
@@ -316,6 +327,57 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  // Login com Google pelo OAuth do Supabase: abre a tela do Google numa aba do
+  // navegador dentro do app e recebe o retorno em RETORNO_GOOGLE, com os tokens
+  // no fragmento. Mesma regra de area do login por senha: so a Area do Cliente
+  // (conta de barbeiro e recusada; o admin entra).
+  const entrarComGoogle = useCallback(async (): Promise<string | null> => {
+    setConferindoLogin(true);
+    let liberar = true;
+    try {
+      const { data, error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: RETORNO_GOOGLE, skipBrowserRedirect: true },
+      });
+      if (error || !data?.url) return FALHA_GOOGLE;
+
+      const resultado = await WebBrowser.openAuthSessionAsync(data.url, RETORNO_GOOGLE);
+      // Fechou a tela do Google: volta ao login sem mensagem
+      if (resultado.type !== 'success') return null;
+
+      const url = resultado.url;
+      const consulta = new URLSearchParams(url.split('?')[1]?.split('#')[0] ?? '');
+      const fragmento = new URLSearchParams(url.split('#')[1] ?? '');
+      const param = (nome: string) => fragmento.get(nome) ?? consulta.get(nome);
+      if (param('error')) return param('error') === 'access_denied' ? 'Login com Google cancelado.' : FALHA_GOOGLE;
+
+      const accessToken = param('access_token');
+      if (!accessToken) return FALHA_GOOGLE;
+      const { data: sessao, error: erroSessao } = await supabase.auth.setSession({
+        access_token: accessToken,
+        refresh_token: param('refresh_token') ?? '',
+      });
+      if (erroSessao || !sessao.user) return FALHA_GOOGLE;
+
+      let roles: string[] | null = null;
+      try {
+        const r = await supabase.from('user_roles').select('role').eq('user_id', sessao.user.id);
+        if (!r.error) roles = (r.data ?? []).map((linha) => linha.role);
+      } catch { /* sem rede: roles fica null e o login e recusado */ }
+
+      const recusa = recusaDaArea(roles, 'cliente');
+      if (recusa) {
+        const { error: erroSaida } = await supabase.auth.signOut({ scope: 'local' });
+        if (erroSaida) liberar = false;
+      }
+      return recusa;
+    } catch {
+      return FALHA_GOOGLE;
+    } finally {
+      if (liberar && mounted.current) setConferindoLogin(false);
+    }
+  }, []);
+
   const signOut = useCallback(async () => {
     // Antes de sair (ainda com a sessao): este aparelho para de receber os
     // avisos desta conta
@@ -325,8 +387,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   // Mesmo objeto enquanto nada muda: as telas que usam useAuth nao redesenham a toa
   const valor = useMemo(
-    () => ({ user, session, loading, userRole, recoveryMode, reconectando, tentarReconectar, entrar, conferindoLogin, signOut }),
-    [user, session, loading, userRole, recoveryMode, reconectando, tentarReconectar, entrar, conferindoLogin, signOut],
+    () => ({ user, session, loading, userRole, recoveryMode, reconectando, tentarReconectar, entrar, entrarComGoogle, conferindoLogin, signOut }),
+    [user, session, loading, userRole, recoveryMode, reconectando, tentarReconectar, entrar, entrarComGoogle, conferindoLogin, signOut],
   );
 
   return (
