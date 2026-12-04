@@ -24,9 +24,8 @@ const HeroSection = () => {
             <span className="font-bold italic">SUA IDENTIDADE</span>
           </h1>
           <p className="max-w-[45ch] text-lg text-foreground leading-relaxed mb-12">
-            Estética de precisão para o indivíduo de alta performance. Nossos
-            protocolos tratam o estilo como disciplina cirúrgica, utilizando
-            análise morfológica por IA para alcançar simetria matemática.
+            Cortes pensados para o seu rosto: nossa IA analisa o formato do
+            seu rosto e recomenda o estilo que mais combina com você.
           </p>
         </motion.div>
 

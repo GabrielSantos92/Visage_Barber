@@ -35,7 +35,7 @@ const ServicesSection = () => {
               Catálogo // 2026
             </span>
             <h2 className="text-4xl font-bold text-primary uppercase italic tracking-tighter">
-              Protocolos de Execução
+              Nossos Serviços
             </h2>
           </div>
           <span className="font-mono text-[10px] text-foreground">
