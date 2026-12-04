@@ -40,28 +40,28 @@ const HeroSection = () => {
           <div className="bg-card p-6 flex flex-col gap-6">
             <div className="flex justify-between items-end border-b border-border pb-4">
               <span className="font-mono text-[10px] uppercase text-foreground">
-                Agendar Sessão
+                Agendamento
               </span>
               <span className="font-mono text-[10px] uppercase text-primary">
                 Etapa 01/03
               </span>
             </div>
             <div className="grid grid-cols-2 gap-px bg-border">
-              <button className="bg-background p-4 text-left hover:bg-primary hover:text-primary-foreground transition-colors">
+              <Link to="/agendar" className="bg-background p-4 text-left hover:bg-primary hover:text-primary-foreground transition-colors">
                 <span className="block font-mono text-[10px] uppercase opacity-50 mb-1">
                   Data
                 </span>
-                <span className="text-sm font-bold">24.ABR.26</span>
-              </button>
-              <button className="bg-background p-4 text-left hover:bg-primary hover:text-primary-foreground transition-colors">
+                <span className="text-sm font-bold">Escolha o dia</span>
+              </Link>
+              <Link to="/agendar" className="bg-background p-4 text-left hover:bg-primary hover:text-primary-foreground transition-colors">
                 <span className="block font-mono text-[10px] uppercase opacity-50 mb-1">
                   Hora
                 </span>
-                <span className="text-sm font-bold">14:30</span>
-              </button>
+                <span className="text-sm font-bold">Escolha o horário</span>
+              </Link>
             </div>
             <Link to="/agendar" className="block w-full bg-primary text-primary-foreground py-4 font-bold tracking-widest text-sm uppercase transition-transform active:scale-95 hover:bg-accent hover:text-accent-foreground text-center">
-              INICIAR PROTOCOLO
+              AGENDAR HORÁRIO
             </Link>
           </div>
         </motion.div>}
