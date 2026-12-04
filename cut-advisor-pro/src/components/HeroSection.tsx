@@ -16,7 +16,7 @@ const HeroSection = () => {
         >
           <div className="inline-block px-2 py-1 border border-border mb-6">
             <span className="font-mono text-[10px] uppercase tracking-tighter text-foreground">
-              Modelo: 2024-V2 // Grooming de Alta Performance
+              Barbearia // Visagismo com IA
             </span>
           </div>
           <h1 className="text-5xl md:text-7xl lg:text-8xl font-light tracking-tighter text-primary leading-[0.9] mb-8">
